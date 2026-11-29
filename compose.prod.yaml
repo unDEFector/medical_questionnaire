@@ -21,12 +21,7 @@ services:
   frontend:
     ports: !reset []
 
-  nginx:
-    image: nginx:1.28-alpine
-    volumes:
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-    ports:
-      - "${HTTP_PORT:-80}:80"
+  proxy-server-nginx:
     depends_on:
       backend:
         condition: service_healthy
