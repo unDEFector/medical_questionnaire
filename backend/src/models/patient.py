@@ -4,7 +4,9 @@ from datetime import date, datetime
 from sqlalchemy import Date, DateTime, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import Uuid
+
 from src.db.base import Base
+from src.models import User, Survey
 
 
 class Patient(Base):
@@ -33,7 +35,3 @@ class Patient(Base):
     @property
     def public_id(self) -> str:
         return self.user.public_id
-
-
-from src.models.survey import Survey  # noqa: E402
-from src.models.user import User  # noqa: E402

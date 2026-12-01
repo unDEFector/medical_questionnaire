@@ -5,9 +5,10 @@ from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import Uuid
+
 from src.db.base import Base
 from src.services.questionnaire import RED_FLAG_KEYS
-
+from src.models.patient import Patient
 
 class SurveyKind(enum.StrEnum):
     baseline = "baseline"
@@ -60,6 +61,3 @@ class SurveyAnswer(Base):
     text_value: Mapped[str] = mapped_column(Text, default="")
 
     survey: Mapped[Survey] = relationship(back_populates="answers")
-
-
-from src.models.patient import Patient  # noqa: E402
