@@ -9,6 +9,7 @@ import { useAppStore } from "@/store/useAppStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { Logo } from "@/components/ui/Logo";
 
 const doctorNavigation: Array<{ label: string; icon: IconName; href: string }> = [
   { label: "Обзор", icon: "chart", href: "/" },
@@ -62,9 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       >
         <Link href="/" className="mb-10 flex items-center gap-3 px-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-xl font-black text-brand-600">
-            +
-          </span>
+          <Logo className="h-11 w-11" />
           <span>
             <span className="block text-2xl font-bold tracking-tight">инКлира</span>
             <span className="text-[10px] uppercase tracking-[0.18em] text-blue-200">

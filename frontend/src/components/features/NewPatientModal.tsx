@@ -9,29 +9,23 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Icon } from "@/components/ui/Icon";
 
-const initialForm: PatientInput = {
-  height_cm: 165,
-  initial_weight_kg: 70,
+const initialForm = {
+  height_cm: "165",
+  initial_weight_kg: "70",
   medication: "Семаглутид",
   first_dose_date: "",
-  starting_dose: 0.5,
+  starting_dose: "0.25",
 };
 
 export function NewPatientModal({ admin = false }: { admin?: boolean }) {
   const { patientModalOpen, setPatientModalOpen } = useAppStore();
-  const [form, setForm] = useState<PatientInput>(initialForm);
+  const [form, setForm] = useState(initialForm);
   const [created, setCreated] = useState<PatientCreated | null>(null);
   const [copied, setCopied] = useState(false);
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: (data: PatientInput) => {
-      const payload = {
-        ...data,
-        first_dose_date: data.first_dose_date || undefined,
-        starting_dose: data.starting_dose || undefined,
-      };
-      return admin ? api.createAdminPatient(payload) : api.createPatient(payload);
-    },
+    mutationFn: (data: PatientInput) =>
+      admin ? api.createAdminPatient(data) : api.createPatient(data),
     onSuccess: async (data) => {
       setCreated(data);
       await queryClient.invalidateQueries({ queryKey: ["patients"] });
@@ -102,7 +96,13 @@ export function NewPatientModal({ admin = false }: { admin?: boolean }) {
         <form
           onSubmit={(event: FormEvent) => {
             event.preventDefault();
-            mutation.mutate(form);
+            mutation.mutate({
+              height_cm: Number(form.height_cm),
+              initial_weight_kg: Number(form.initial_weight_kg),
+              medication: form.medication,
+              first_dose_date: form.first_dose_date || undefined,
+              starting_dose: Number(form.starting_dose),
+            });
           }}
           className="space-y-4"
         >
@@ -131,6 +131,7 @@ export function NewPatientModal({ admin = false }: { admin?: boolean }) {
               label="Рост, см"
               min={51}
               max={250}
+              step={1}
               value={form.height_cm}
               onChange={(height_cm) => setForm({ ...form, height_cm })}
             />
@@ -139,6 +140,7 @@ export function NewPatientModal({ admin = false }: { admin?: boolean }) {
               label="Исходный вес, кг"
               min={21}
               max={500}
+              step={0.1}
               value={form.initial_weight_kg}
               onChange={(initial_weight_kg) => setForm({ ...form, initial_weight_kg })}
             />
@@ -159,7 +161,8 @@ export function NewPatientModal({ admin = false }: { admin?: boolean }) {
               label="Стартовая доза"
               min={0.001}
               max={1000}
-              value={form.starting_dose ?? 0.5}
+              step="any"
+              value={form.starting_dose}
               onChange={(starting_dose) => setForm({ ...form, starting_dose })}
             />
           </div>
@@ -189,6 +192,7 @@ function NumberField({
   label,
   min,
   max,
+  step,
   value,
   onChange,
 }: {
@@ -196,8 +200,9 @@ function NumberField({
   label: string;
   min: number;
   max: number;
-  value: number;
-  onChange: (value: number) => void;
+  step: number | "any";
+  value: string;
+  onChange: (value: string) => void;
 }) {
   return (
     <div>
@@ -210,10 +215,16 @@ function NumberField({
         className="field"
         min={min}
         max={max}
-        step="0.1"
+        step={step}
         required
         value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
+        onFocus={(event) => event.target.select()}
+        onChange={(event) => onChange(event.target.value)}
+        onBlur={(event) => {
+          if (event.target.value !== "" && event.target.validity.valid) {
+            onChange(String(event.target.valueAsNumber));
+          }
+        }}
       />
     </div>
   );
