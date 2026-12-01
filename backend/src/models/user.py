@@ -7,7 +7,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import Uuid
 
 from src.db.base import Base
-from src.models.patient import Patient
 
 class UserRole(enum.StrEnum):
     admin = "admin"
@@ -49,3 +48,5 @@ class AuthSession(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     user: Mapped[User] = relationship(back_populates="auth_sessions")
+
+from src.models.patient import Patient  # noqa: E402
