@@ -7,6 +7,8 @@ import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { PasswordInput } from "@/components/ui/PasswordInput";
+import { Logo } from "@/components/ui/Logo";
 
 export function LoginForm() {
   const router = useRouter();
@@ -32,9 +34,7 @@ export function LoginForm() {
     <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-50 via-canvas to-blue-100 px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-navy text-3xl font-bold text-white">
-            +
-          </span>
+          <Logo className="mx-auto h-16 w-16" />
           <h1 className="mt-4 text-3xl font-bold text-navy">инКлира</h1>
           <p className="mt-2 text-sm text-slate-500">Медицинский опрос и наблюдение пациентов</p>
         </div>
@@ -63,10 +63,8 @@ export function LoginForm() {
             <label htmlFor="password" className="label">
               Пароль
             </label>
-            <input
+            <PasswordInput
               id="password"
-              className="field"
-              type="password"
               autoComplete="current-password"
               required
               minLength={8}
