@@ -44,6 +44,12 @@ describe("AppShell navigation", () => {
     expect(screen.getByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
   });
 
+  it("shows the demo version badge", () => {
+    render(<AppShell>Содержимое</AppShell>);
+
+    expect(screen.getByText("Демо-версия")).toBeInTheDocument();
+  });
+
   it("shows separate administrator sections", () => {
     useAuthStore.setState({
       token: "admin-token",

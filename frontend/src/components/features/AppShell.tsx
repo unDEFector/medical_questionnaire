@@ -9,6 +9,7 @@ import { useAppStore } from "@/store/useAppStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { DemoBadge } from "@/components/ui/DemoBadge";
 import { Logo } from "@/components/ui/Logo";
 
 const doctorNavigation: Array<{ label: string; icon: IconName; href: string }> = [
@@ -123,6 +124,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 ? "Кабинет пациента"
                 : "Кабинет врача"}
           </div>
+          <DemoBadge />
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-700">
               <Icon
