@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Button } from "@/components/ui/Button";
+import { DemoBadge } from "@/components/ui/DemoBadge";
 import { Icon } from "@/components/ui/Icon";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Logo } from "@/components/ui/Logo";
@@ -37,6 +38,7 @@ export function LoginForm() {
           <Logo className="mx-auto h-16 w-16" />
           <h1 className="mt-4 text-3xl font-bold text-navy">инКлира</h1>
           <p className="mt-2 text-sm text-slate-500">Медицинский опрос и наблюдение пациентов</p>
+          <DemoBadge className="mt-4" />
         </div>
         <form onSubmit={submit} className="card p-6 sm:p-8">
           <h2 className="text-xl font-bold text-navy">Вход в личный кабинет</h2>
