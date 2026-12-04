@@ -16,7 +16,9 @@ export type IconName =
   | "copy"
   | "scale"
   | "calendar"
-  | "activity";
+  | "activity"
+  | "eye"
+  | "eye-off";
 
 const paths: Record<IconName, string> = {
   users:
@@ -39,6 +41,9 @@ const paths: Record<IconName, string> = {
   scale: "M12 3v18M3 7h18M5 7l-3 7h6L5 7ZM19 7l-3 7h6l-3-7ZM7 21h10",
   calendar: "M3 5h18v16H3zM16 3v4M8 3v4M3 11h18",
   activity: "M3 12h4l3-9 4 18 3-9h4",
+  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  "eye-off":
+    "M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17.4 17.4 0 0 1-2.2 3.1M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7a10.6 10.6 0 0 0 5.4-1.5",
 };
 
 export function Icon({ name, ...props }: SVGProps<SVGSVGElement> & { name: IconName }) {

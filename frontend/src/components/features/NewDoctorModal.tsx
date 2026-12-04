@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export function NewDoctorModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [publicId, setPublicId] = useState("D-");
@@ -56,10 +57,8 @@ export function NewDoctorModal({ open, onClose }: { open: boolean; onClose: () =
           <label htmlFor="doctor_password" className="label">
             Начальный пароль
           </label>
-          <input
+          <PasswordInput
             id="doctor_password"
-            className="field"
-            type="password"
             autoComplete="new-password"
             required
             minLength={12}
