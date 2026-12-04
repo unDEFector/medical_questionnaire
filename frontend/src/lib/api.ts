@@ -25,6 +25,7 @@ type ClinicalAnswersInput = Pick<SurveyPayload, "answers" | "details">;
 
 type RequestOptions = Omit<RequestInit, "body"> & {
   body?: unknown;
+  basePath?: string;
 };
 
 export class ApiError extends Error {
@@ -38,14 +39,14 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, headers: initialHeaders, ...init } = options;
+  const { body, headers: initialHeaders, basePath = "/api/v1", ...init } = options;
   const headers = new Headers(initialHeaders);
   const token = useAuthStore.getState().token;
 
   if (body !== undefined) headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  const response = await fetch(`/api/v1${path}`, {
+  const response = await fetch(`${basePath}${path}`, {
     ...init,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -68,6 +69,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
 export const api = {
   login: (data: LoginInput) => request<LoginResponse>("/auth/login", { method: "POST", body: data }),
+  demoLogin: () => request<LoginResponse>("/demo-auth", { method: "POST", basePath: "" }),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
   dashboard: () => request<Dashboard>("/dashboard"),
   patients: (search = "") => {

@@ -7,3 +7,5 @@ APP__FRONTEND_URL=https://inklira.ru
 AUTH__ADMIN_ID=A-000001
 AUTH__ADMIN_PASSWORD=replace-with-a-unique-admin-password
 AUTH__SESSION_TTL_HOURS=12
+DEMO_DOCTOR_ID=D-00001
+DEMO_DOCTOR_PASSWORD=replace-with-the-demo-doctor-password

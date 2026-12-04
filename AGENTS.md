@@ -56,6 +56,7 @@ docker compose up --build
 - Демонстрационные вымышленные пациенты включаются переменной `APP__SEED_DEMO_DATA=true` (по умолчанию в Compose).
 - Backend использует вложенные настройки с разделителем `__`: секции `APP__*`, `AUTH__*`, `DATABASE__*`, `REDIS__*`. Лишние переменные окружения игнорируются.
 - Пароли хешируются Argon2; Bearer-токены хранятся в БД как SHA-256-хеши. Доступ проверяется зависимостями `backend/src/api/dependencies.py`: пациент может читать и отправлять только собственные анкеты, врач управляет карточками и дополнительными полями, администратор управляет пользователями через `/api/v1/admin`.
+- Временный демонстрационный режим: главная страница автоматически авторизует врача через серверный маршрут frontend `/demo-auth`. ID и пароль задаются серверными переменными `DEMO_DOCTOR_ID` и `DEMO_DOCTOR_PASSWORD` и не передаются в браузер; обычная форма входа остаётся доступна на `/login`.
 - Первичный администратор задаётся `AUTH__ADMIN_ID` и `AUTH__ADMIN_PASSWORD`. Создание первого врача отключается через `AUTH__BOOTSTRAP_DOCTOR_ENABLED=false`.
 - URL PostgreSQL собирается из `DATABASE__USER_NAME`, `DATABASE__PASSWORD`, `DATABASE__HOST`, `DATABASE__PORT`, `DATABASE__DB_NAME`; URL Redis — из `REDIS__HOST`, `REDIS__PORT`, `REDIS__DB`. Задавать готовые `DATABASE__URL` и `REDIS__URL` не требуется.
 - Шаблоны: `backend/.env.example`, `frontend/.env.example`. Локальные `.env` не коммитить.
