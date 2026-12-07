@@ -4,7 +4,6 @@ import { AdminDashboard } from "@/components/features/AdminDashboard";
 import { AppShell } from "@/components/features/AppShell";
 import { AuthGate } from "@/components/features/AuthGate";
 import { Dashboard } from "@/components/features/Dashboard";
-import { DemoAuthGate } from "@/components/features/DemoAuthGate";
 import { PatientDashboard } from "@/components/features/PatientDashboard";
 import { useAuthStore } from "@/store/useAuthStore";
 
@@ -25,10 +24,8 @@ function HomeContent() {
 
 export default function HomePage() {
   return (
-    <DemoAuthGate>
-      <AuthGate allowedRole="doctor">
-        <HomeContent />
-      </AuthGate>
-    </DemoAuthGate>
+    <AuthGate>
+      <HomeContent />
+    </AuthGate>
   );
 }

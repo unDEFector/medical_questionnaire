@@ -68,8 +68,6 @@ services:
       context: ./frontend
     environment:
       API_INTERNAL_URL: http://backend:8000
-      DEMO_DOCTOR_ID: ${DEMO_DOCTOR_ID:-D-000001}
-      DEMO_DOCTOR_PASSWORD: ${DEMO_DOCTOR_PASSWORD:-doctor-demo-password}
     ports:
       - "3000:3000"
     depends_on:
