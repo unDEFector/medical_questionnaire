@@ -10,6 +10,7 @@ import type { SurveyDetail, SurveyQuestion } from "@/types/api";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Loading, ErrorState } from "@/components/ui/Loading";
+import { RedFlagAnswers } from "./RedFlagAnswers";
 
 export function SurveyForm() {
   const params = useParams<{ id: string }>();
@@ -248,13 +249,15 @@ function DoctorSurveyView({ survey }: { survey: SurveyDetail }) {
         </p>
       </div>
       {survey.red_flags.length > 0 && (
-        <div
-          className="rounded-2xl border border-red-100 bg-red-50 p-5 text-sm leading-6 text-red-800"
-          role="alert"
-        >
-          <strong>Red flags: {survey.red_flags.join(", ")}.</strong> Оцените соответствующие ответы
-          ниже.
-        </div>
+        <section className="rounded-2xl border border-red-100 bg-red-50 p-5" role="alert">
+          <h2 className="font-semibold text-red-900">В анкете есть red flags</h2>
+          <p className="mt-1 text-sm leading-6 text-red-700">
+            Оцените ответы пациента и примите клиническое решение.
+          </p>
+          <div className="mt-4">
+            <RedFlagAnswers survey={survey} />
+          </div>
+        </section>
       )}
       <section className="card p-6">
         <h2 className="mb-5 text-lg font-bold">Ответы пациента</h2>

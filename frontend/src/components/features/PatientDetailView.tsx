@@ -12,6 +12,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Loading, ErrorState } from "@/components/ui/Loading";
 import { Modal } from "@/components/ui/Modal";
 import { AttentionBadge } from "@/components/ui/AttentionBadge";
+import { RedFlagAnswers } from "./RedFlagAnswers";
 import { TrendChart } from "./TrendChart";
 
 export function PatientDetailView() {
@@ -27,6 +28,12 @@ export function PatientDetailView() {
     mutationFn: () => api.resetPatientPassword(params.id),
     onSuccess: setCredentials,
   });
+  const latestSurvey = patient.data?.surveys.find((survey) => survey.status === "completed");
+  const latestSurveyDetails = useQuery({
+    queryKey: ["survey", latestSurvey?.id],
+    queryFn: () => api.survey(latestSurvey?.id ?? ""),
+    enabled: Boolean(latestSurvey && patient.data?.current_red_flags.length),
+  });
 
   if (patient.isLoading) return <Loading label="Открываем карточку пациента" />;
   if (patient.error || !patient.data) {
@@ -35,7 +42,6 @@ export function PatientDetailView() {
   const data = patient.data;
   const latest = data.trends.at(-1);
   const pending = data.surveys.find((survey) => survey.status === "pending");
-  const latestSurvey = data.surveys.find((survey) => survey.status === "completed");
 
   async function copyCredentials() {
     if (!credentials) return;
@@ -89,20 +95,35 @@ export function PatientDetailView() {
       </div>
 
       {data.current_red_flags.length > 0 && latestSurvey && (
-        <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-red-100 bg-red-50 p-5 sm:flex-row sm:items-center">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
-            <Icon name="bell" />
-          </span>
-          <div className="flex-1">
-            <h2 className="font-semibold text-red-900">В последней анкете есть red flags</h2>
-            <p className="mt-1 text-sm text-red-700">
-              Положительные ответы: {data.current_red_flags.join(", ")}. Просмотрите формулировки и
-              примите клиническое решение.
-            </p>
+        <section className="mt-6 rounded-2xl border border-red-100 bg-red-50 p-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+              <Icon name="bell" />
+            </span>
+            <div className="flex-1">
+              <h2 className="font-semibold text-red-900">В последней анкете есть red flags</h2>
+              <p className="mt-1 text-sm text-red-700">
+                Оцените ответы пациента и примите клиническое решение.
+              </p>
+            </div>
+            <Link
+              href={`/survey/${latestSurvey.id}`}
+              className="text-sm font-semibold text-red-800"
+            >
+              Открыть всю анкету →
+            </Link>
           </div>
-          <Link href={`/survey/${latestSurvey.id}`} className="text-sm font-semibold text-red-800">
-            Открыть ответы →
-          </Link>
+          <div className="mt-5">
+            {latestSurveyDetails.data ? (
+              <RedFlagAnswers survey={latestSurveyDetails.data} />
+            ) : (
+              <p className="text-sm text-red-700">
+                {latestSurveyDetails.isError
+                  ? "Не удалось загрузить формулировки. Откройте полную анкету, чтобы посмотреть ответы."
+                  : "Загружаем вопросы и ответы…"}
+              </p>
+            )}
+          </div>
         </section>
       )}
 
