@@ -13,13 +13,13 @@ import { Loading, ErrorState } from "@/components/ui/Loading";
 import { Modal } from "@/components/ui/Modal";
 import { AttentionBadge } from "@/components/ui/AttentionBadge";
 import { RedFlagAnswers } from "./RedFlagAnswers";
+import { CredentialsAccess } from "./CredentialsAccess";
 import { TrendChart } from "./TrendChart";
 
 export function PatientDetailView() {
   const params = useParams<{ id: string }>();
   const queryClient = useQueryClient();
   const [credentials, setCredentials] = useState<PatientCredentials | null>(null);
-  const [copied, setCopied] = useState(false);
   const patient = useQuery({
     queryKey: ["patient", params.id],
     queryFn: () => api.patient(params.id),
@@ -42,15 +42,6 @@ export function PatientDetailView() {
   const data = patient.data;
   const latest = data.trends.at(-1);
   const pending = data.surveys.find((survey) => survey.status === "pending");
-
-  async function copyCredentials() {
-    if (!credentials) return;
-    await navigator.clipboard.writeText(
-      `ID: ${credentials.public_id}\nПароль: ${credentials.password}`,
-    );
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -208,24 +199,16 @@ export function PatientDetailView() {
         open={!!credentials}
         onClose={() => {
           setCredentials(null);
-          setCopied(false);
           void queryClient.invalidateQueries({ queryKey: ["patient", params.id] });
         }}
         title="Новый пароль пациента"
       >
         {credentials && (
           <div>
-            <p className="text-sm leading-6 text-slate-500">
-              Передайте новые данные пациенту. Пароль показывается только сейчас.
+            <p className="mb-5 text-sm leading-6 text-slate-500">
+              Передайте новые данные или QR-код пациенту. Они показываются только сейчас.
             </p>
-            <div className="mt-5 rounded-xl bg-slate-50 p-4 font-mono text-sm">
-              <p>ID: {credentials.public_id}</p>
-              <p className="mt-2 break-all">Пароль: {credentials.password}</p>
-            </div>
-            <Button onClick={copyCredentials} variant="secondary" className="mt-4 w-full">
-              <Icon name={copied ? "check" : "copy"} />
-              {copied ? "Скопировано" : "Скопировать"}
-            </Button>
+            <CredentialsAccess credentials={credentials} />
           </div>
         )}
       </Modal>

@@ -16,7 +16,7 @@ import type {
   SurveySubmitted,
 } from "@/types/api";
 
-type LoginInput = {
+export type LoginInput = {
   public_id: string;
   password: string;
 };

@@ -2,8 +2,9 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { api } from "@/lib/api";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { api, type LoginInput } from "@/lib/api";
+import { readQrLoginCredentials } from "@/lib/qrLogin";
 import { useAuthStore } from "@/store/useAuthStore";
 import { Button } from "@/components/ui/Button";
 import { DemoBadge } from "@/components/ui/DemoBadge";
@@ -17,8 +18,9 @@ export function LoginForm() {
   const setAuth = useAuthStore((state) => state.setAuth);
   const [publicId, setPublicId] = useState("");
   const [password, setPassword] = useState("");
+  const autoLoginStarted = useRef(false);
   const login = useMutation({
-    mutationFn: () => api.login({ public_id: publicId, password }),
+    mutationFn: (credentials: LoginInput) => api.login(credentials),
     onSuccess: (response) => {
       queryClient.clear();
       setAuth(response);
@@ -26,9 +28,20 @@ export function LoginForm() {
     },
   });
 
+  const authenticate = login.mutate;
+
+  useEffect(() => {
+    if (autoLoginStarted.current) return;
+    const credentials = readQrLoginCredentials(window.location.hash);
+    if (!credentials) return;
+    autoLoginStarted.current = true;
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    authenticate(credentials);
+  }, [authenticate]);
+
   function submit(event: FormEvent) {
     event.preventDefault();
-    login.mutate();
+    login.mutate({ public_id: publicId, password });
   }
 
   return (

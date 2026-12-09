@@ -8,6 +8,7 @@ import type { PatientCreated, PatientInput } from "@/types/api";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Icon } from "@/components/ui/Icon";
+import { CredentialsAccess } from "./CredentialsAccess";
 
 const initialForm = {
   height_cm: "165",
@@ -21,7 +22,6 @@ export function NewPatientModal({ admin = false }: { admin?: boolean }) {
   const { patientModalOpen, setPatientModalOpen } = useAppStore();
   const [form, setForm] = useState(initialForm);
   const [created, setCreated] = useState<PatientCreated | null>(null);
-  const [copied, setCopied] = useState(false);
   const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: (data: PatientInput) =>
@@ -43,15 +43,6 @@ export function NewPatientModal({ admin = false }: { admin?: boolean }) {
     }, 200);
   }
 
-  async function copyCredentials() {
-    if (!created) return;
-    await navigator.clipboard.writeText(
-      `ID: ${created.credentials.public_id}\nПароль: ${created.credentials.password}`,
-    );
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
-
   return (
     <Modal
       open={patientModalOpen}
@@ -67,27 +58,13 @@ export function NewPatientModal({ admin = false }: { admin?: boolean }) {
             </span>
             <h3 className="mt-4 text-lg font-bold">Пациент {created.patient.public_id}</h3>
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Передайте пациенту ID и пароль. После закрытия окна пароль снова не отображается.
+              Передайте пациенту ID и пароль или QR-код. После закрытия окна они снова не
+              отображаются.
             </p>
           </div>
-          <dl className="mt-5 space-y-3 rounded-xl bg-slate-50 p-4">
-            <div className="flex justify-between gap-4">
-              <dt className="text-sm text-slate-500">ID</dt>
-              <dd className="font-mono text-sm font-bold text-navy">
-                {created.credentials.public_id}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-sm text-slate-500">Временный пароль</dt>
-              <dd className="break-all font-mono text-sm font-bold text-navy">
-                {created.credentials.password}
-              </dd>
-            </div>
-          </dl>
-          <Button variant="secondary" onClick={copyCredentials} className="mt-4 w-full">
-            <Icon name={copied ? "check" : "copy"} className="h-4 w-4" />
-            {copied ? "Скопировано" : "Скопировать ID и пароль"}
-          </Button>
+          <div className="mt-5">
+            <CredentialsAccess credentials={created.credentials} />
+          </div>
           <Button onClick={close} className="mt-3 w-full">
             Готово
           </Button>
