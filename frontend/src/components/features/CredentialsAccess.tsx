@@ -1,14 +1,19 @@
 "use client";
 
 import QRCode from "react-qr-code";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { copyQrCodeAsPng, type QrPngCopyResult } from "@/lib/qrCodePng";
 import { createQrLoginUrl } from "@/lib/qrLogin";
 import type { PatientCredentials } from "@/types/api";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
+type QrCopyState = "idle" | "copying" | "error" | QrPngCopyResult;
+
 export function CredentialsAccess({ credentials }: { credentials: PatientCredentials }) {
   const [copied, setCopied] = useState(false);
+  const [qrCopyState, setQrCopyState] = useState<QrCopyState>("idle");
+  const qrContainerRef = useRef<HTMLDivElement>(null);
   const loginUrl = createQrLoginUrl(window.location.origin, credentials);
 
   async function copyCredentials() {
@@ -18,6 +23,29 @@ export function CredentialsAccess({ credentials }: { credentials: PatientCredent
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
+
+  async function copyQrCode() {
+    const svg = qrContainerRef.current?.querySelector("svg");
+    if (!svg) {
+      setQrCopyState("error");
+      return;
+    }
+
+    setQrCopyState("copying");
+    try {
+      setQrCopyState(await copyQrCodeAsPng(svg, credentials.public_id));
+    } catch {
+      setQrCopyState("error");
+    }
+  }
+
+  const qrButtonLabel = {
+    idle: "Скопировать QR-код (PNG)",
+    copying: "Подготовка PNG…",
+    copied: "QR-код скопирован",
+    downloaded: "QR-код скачан (PNG)",
+    error: "Повторить копирование QR-кода",
+  }[qrCopyState];
 
   return (
     <div>
@@ -33,7 +61,7 @@ export function CredentialsAccess({ credentials }: { credentials: PatientCredent
           </dd>
         </div>
       </dl>
-      <div className="mt-5 rounded-xl border border-slate-200 p-4 text-center">
+      <div ref={qrContainerRef} className="mt-5 rounded-xl border border-slate-200 p-4 text-center">
         {loginUrl && (
           <QRCode
             value={loginUrl}
@@ -53,6 +81,28 @@ export function CredentialsAccess({ credentials }: { credentials: PatientCredent
         <Icon name={copied ? "check" : "copy"} className="h-4 w-4" />
         {copied ? "Скопировано" : "Скопировать ID и пароль"}
       </Button>
+      <Button
+        variant="secondary"
+        onClick={copyQrCode}
+        disabled={qrCopyState === "copying"}
+        className="mt-2 w-full"
+      >
+        <Icon
+          name={qrCopyState === "copied" || qrCopyState === "downloaded" ? "check" : "copy"}
+          className="h-4 w-4"
+        />
+        {qrButtonLabel}
+      </Button>
+      {qrCopyState === "downloaded" && (
+        <p role="status" className="mt-2 text-xs leading-5 text-slate-500">
+          Копирование изображения недоступно в этом браузере, поэтому PNG-файл скачан.
+        </p>
+      )}
+      {qrCopyState === "error" && (
+        <p role="alert" className="mt-2 text-xs leading-5 text-red-600">
+          Не удалось подготовить PNG. Попробуйте ещё раз.
+        </p>
+      )}
       <p className="mt-3 text-xs leading-5 text-slate-400">
         QR-код содержит данные для полного доступа к кабинету. Передавайте его только владельцу
         учётной записи. После смены пароля старый QR-код перестанет работать.
