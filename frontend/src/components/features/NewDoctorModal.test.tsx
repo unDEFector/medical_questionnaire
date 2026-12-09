@@ -3,7 +3,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/lib/api";
+import { copyQrCodeAsPng } from "@/lib/qrCodePng";
 import { NewDoctorModal } from "./NewDoctorModal";
+
+vi.mock("@/lib/qrCodePng", () => ({ copyQrCodeAsPng: vi.fn() }));
 
 vi.mock("@/lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api")>();
@@ -25,6 +28,8 @@ describe("NewDoctorModal", () => {
 
   beforeEach(() => {
     vi.mocked(api.createDoctor).mockReset();
+    vi.mocked(copyQrCodeAsPng).mockReset();
+    vi.mocked(copyQrCodeAsPng).mockResolvedValue("copied");
     vi.mocked(api.createDoctor).mockResolvedValue({
       id: "doctor-uuid",
       public_id: "D-000001",
@@ -36,7 +41,7 @@ describe("NewDoctorModal", () => {
 
   afterEach(cleanup);
 
-  it("shows a login QR code after creating a doctor", async () => {
+  it("shows a login QR code and PNG copy button after creating a doctor", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     const queryClient = new QueryClient();
@@ -58,6 +63,14 @@ describe("NewDoctorModal", () => {
       password: "DoctorPass123",
     });
     expect(onClose).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Скопировать QR-код (PNG)" }));
+
+    expect(copyQrCodeAsPng).toHaveBeenCalledWith(
+      screen.getByRole("img", { name: "QR-код для автоматического входа" }),
+      "D-000001",
+    );
+    expect(screen.getByRole("button", { name: "QR-код скопирован" })).toBeEnabled();
 
     await user.click(screen.getByRole("button", { name: "Готово" }));
     expect(onClose).toHaveBeenCalledOnce();
