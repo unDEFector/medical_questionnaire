@@ -15,6 +15,7 @@ from src.schemas.survey import (
 )
 from src.services.patients import next_followup_date
 from src.services.questionnaire import questions_for, validate_answers
+from src.services.risk import survey_risk
 
 
 class SurveyCompletedError(ValueError):
@@ -69,6 +70,7 @@ def survey_detail(survey: Survey) -> SurveyDetail:
             for answer in survey.answers
         ],
         red_flags=survey.red_flags,
+        risk=survey_risk(survey),
     )
 
 

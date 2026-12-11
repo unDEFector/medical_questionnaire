@@ -76,6 +76,12 @@ async def test_role_based_patient_survey_workflow(
     detail = (await client.get(f"/api/v1/patients/{created['patient']['id']}", headers=doctor_headers)).json()
     assert detail["current_red_flags"] == ["q25"]
     assert len(detail["surveys"]) == 2
+    baseline = next(survey for survey in detail["surveys"] if survey["kind"] == "baseline")
+    assert baseline["risk"]["level"] == "low"
+    assert len(baseline["risk"]["blocks"]) == 4
+    assert baseline["red_flags"] == ["q25"]
+    followup = next(survey for survey in detail["surveys"] if survey["kind"] == "followup")
+    assert followup["risk"] is None
     dashboard = (await client.get("/api/v1/dashboard", headers=doctor_headers)).json()
     assert dashboard["patient_count"] == 1
     assert dashboard["attention_count"] == 1

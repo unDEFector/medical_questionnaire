@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Loading, ErrorState } from "@/components/ui/Loading";
 import { RedFlagAnswers } from "./RedFlagAnswers";
+import { RiskAssessmentView } from "./RiskAssessmentView";
 
 export function SurveyForm() {
   const params = useParams<{ id: string }>();
@@ -248,6 +249,7 @@ function DoctorSurveyView({ survey }: { survey: SurveyDetail }) {
           {survey.status === "completed" ? "Анкета завершена" : "Пациент ещё не завершил анкету"}
         </p>
       </div>
+      {survey.risk && <RiskAssessmentView risk={survey.risk} />}
       {survey.red_flags.length > 0 && (
         <section className="rounded-2xl border border-red-100 bg-red-50 p-5" role="alert">
           <h2 className="font-semibold text-red-900">В анкете есть red flags</h2>

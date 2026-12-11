@@ -13,6 +13,7 @@ import { Loading, ErrorState } from "@/components/ui/Loading";
 import { Modal } from "@/components/ui/Modal";
 import { AttentionBadge } from "@/components/ui/AttentionBadge";
 import { RedFlagAnswers } from "./RedFlagAnswers";
+import { RiskAssessmentView } from "./RiskAssessmentView";
 import { CredentialsAccess } from "./CredentialsAccess";
 import { TrendChart } from "./TrendChart";
 
@@ -29,6 +30,9 @@ export function PatientDetailView() {
     onSuccess: setCredentials,
   });
   const latestSurvey = patient.data?.surveys.find((survey) => survey.status === "completed");
+  const latestBaseline = patient.data?.surveys.find(
+    (survey) => survey.kind === "baseline" && survey.status === "completed" && survey.risk,
+  );
   const latestSurveyDetails = useQuery({
     queryKey: ["survey", latestSurvey?.id],
     queryFn: () => api.survey(latestSurvey?.id ?? ""),
@@ -84,6 +88,8 @@ export function PatientDetailView() {
           </div>
         </div>
       </div>
+
+      {latestBaseline?.risk && <RiskAssessmentView risk={latestBaseline.risk} className="mt-6" />}
 
       {data.current_red_flags.length > 0 && latestSurvey && (
         <section className="mt-6 rounded-2xl border border-red-100 bg-red-50 p-5">

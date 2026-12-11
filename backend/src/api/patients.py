@@ -86,4 +86,4 @@ async def add_followup(
     survey = await patients.create_followup(session, patient)
     await session.commit()
     await invalidate_dashboard()
-    return SurveyRead.model_validate(survey)
+    return patients.survey_read(survey)

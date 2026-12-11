@@ -1,7 +1,34 @@
+import enum
 import uuid
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
+
+
+class RiskLevel(enum.StrEnum):
+    low = "low"
+    medium = "medium"
+    high = "high"
+    insufficient = "insufficient"
+
+
+class RiskBlock(BaseModel):
+    key: str
+    title: str
+    level: RiskLevel
+
+
+class RiskNotice(BaseModel):
+    question_key: str
+    message: str
+    detail_label: str
+    detail: str
+
+
+class RiskAssessment(BaseModel):
+    level: RiskLevel
+    blocks: list[RiskBlock]
+    notices: list[RiskNotice]
 
 
 class QuestionOption(BaseModel):
@@ -38,6 +65,7 @@ class SurveyDetail(BaseModel):
     questions: list[SurveyQuestion]
     answers: list[SurveyAnswerRead]
     red_flags: list[str]
+    risk: RiskAssessment | None = None
 
 
 class SurveySubmit(BaseModel):

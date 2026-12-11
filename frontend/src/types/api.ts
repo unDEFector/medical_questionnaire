@@ -44,6 +44,20 @@ export type PatientInput = {
 
 export type SurveyAnswer = { question_key: string; value: number | null; text_value: string };
 
+export type RiskLevel = "low" | "medium" | "high" | "insufficient";
+export type RiskBlock = { key: string; title: string; level: RiskLevel };
+export type RiskNotice = {
+  question_key: string;
+  message: string;
+  detail_label: string;
+  detail: string;
+};
+export type RiskAssessment = {
+  level: RiskLevel;
+  blocks: RiskBlock[];
+  notices: RiskNotice[];
+};
+
 export type Survey = {
   id: string;
   kind: SurveyKind;
@@ -56,6 +70,7 @@ export type Survey = {
   completed_at: string | null;
   answers: SurveyAnswer[];
   red_flags: string[];
+  risk: RiskAssessment | null;
 };
 
 export type TrendPoint = {
@@ -125,6 +140,7 @@ export type SurveyDetail = {
   questions: SurveyQuestion[];
   answers: SurveyAnswer[];
   red_flags: string[];
+  risk: RiskAssessment | null;
 };
 
 export type SurveyPayload = {

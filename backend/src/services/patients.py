@@ -11,6 +11,13 @@ from src.models.user import AuthSession, User, UserRole
 from src.schemas.auth import PatientCredentials
 from src.schemas.patient import PatientCreate, PatientDetail, PatientListItem, SurveyRead, TrendPoint
 from src.services.auth import create_user, hash_password, user_public_id
+from src.services.risk import survey_risk
+
+
+def survey_read(survey: Survey) -> SurveyRead:
+    result = SurveyRead.model_validate(survey)
+    result.risk = survey_risk(survey)
+    return result
 
 
 def patient_list_item(patient: Patient) -> PatientListItem:
@@ -53,7 +60,7 @@ def patient_detail(patient: Patient) -> PatientDetail:
         first_dose_date=patient.first_dose_date,
         starting_dose=patient.starting_dose,
         created_at=patient.created_at,
-        surveys=[SurveyRead.model_validate(survey) for survey in reversed(patient.surveys)],
+        surveys=[survey_read(survey) for survey in reversed(patient.surveys)],
         trends=trends,
         current_red_flags=latest.red_flags if latest else [],
     )

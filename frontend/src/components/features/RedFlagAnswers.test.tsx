@@ -45,6 +45,7 @@ const survey: SurveyDetail = {
     { question_key: "q01", value: 1, text_value: "" },
   ],
   red_flags: ["q25", "q26"],
+  risk: null,
 };
 
 describe("RedFlagAnswers", () => {

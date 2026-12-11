@@ -3,7 +3,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 from src.schemas.auth import PatientCredentials
-from src.schemas.survey import SurveyAnswerRead
+from src.schemas.survey import RiskAssessment, SurveyAnswerRead
 
 
 class PatientCreate(BaseModel):
@@ -28,6 +28,7 @@ class SurveyRead(BaseModel):
     completed_at: datetime | None
     answers: list[SurveyAnswerRead] = Field(default_factory=list)
     red_flags: list[str]
+    risk: RiskAssessment | None = None
 
 
 class TrendPoint(BaseModel):
